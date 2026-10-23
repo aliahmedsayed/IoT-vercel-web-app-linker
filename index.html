@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="refresh" content="0; url=/dashboard/">
+  <title>Smart Pocket Health Companion</title>
+  <link rel="icon" type="image/svg+xml" href="/dashboard/favicon.svg">
+  <script>
+    // Immediate redirect preserving any query parameters and hash fragments
+    var target = "/dashboard/" + window.location.search + window.location.hash;
+    window.location.replace(target);
+  </script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: #ADD0FF;
+      color: #000000;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+    .redirect-card {
+      background: #FFFFFF;
+      border: 3px solid #000000;
+      border-radius: 16px;
+      box-shadow: 5px 5px 0px #000000;
+      padding: 2rem;
+      max-width: 420px;
+      width: 100%;
+      text-align: center;
+    }
+    .badge {
+      display: inline-block;
+      padding: 0.35rem 0.85rem;
+      background-color: #e3f08e;
+      border: 2px solid #000000;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.75rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+    }
+    h1 {
+      font-size: 1.4rem;
+      font-weight: 800;
+      margin-bottom: 0.5rem;
+      color: #000000;
+    }
+    p {
+      font-size: 0.95rem;
+      color: #333333;
+      margin-bottom: 1.5rem;
+      line-height: 1.4;
+    }
+    .btn {
+      display: inline-block;
+      padding: 0.8rem 1.5rem;
+      background-color: #a60321;
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 0.95rem;
+      text-decoration: none;
+      border: 2px solid #000000;
+      border-radius: 10px;
+      box-shadow: 3px 3px 0px #000000;
+      transition: transform 0.1s ease;
+    }
+    .btn:hover {
+      transform: translate(-1px, -1px);
+    }
+    .btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px #000000;
+    }
+  </style>
+</head>
+<body>
+  <div class="redirect-card">
+    <div class="badge">IoT Health Prototype</div>
+    <h1>Smart Pocket Companion</h1>
+    <p>Opening live telemetry dashboard...</p>
+    <a href="/dashboard/" class="btn">Launch Dashboard &rarr;</a>
+  </div>
+</body>
+</html>

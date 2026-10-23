@@ -1,4 +1,5 @@
 @echo off
+set "PATH=%LOCALAPPDATA%\Programs\Git\cmd;%LOCALAPPDATA%\Programs\Git\bin;%PATH%"
 echo ========================================================
 echo   Smart Pocket — Dual Remote Push
 echo ========================================================
