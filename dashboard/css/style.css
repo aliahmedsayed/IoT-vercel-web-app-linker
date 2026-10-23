@@ -1,0 +1,804 @@
+/* ==========================================================================
+   Smart Pocket Health Companion — High-Contrast Modern Theme
+   Fully Mobile-Responsive & Dynamic Alignment Edition
+   Colors: #ADD0FF (Sky Blue), #e3f08e (Soft Lime Yellow), #a60321 (Crimson), Black
+   Zero Emojis • Dynamic Border Fit • Zero Overflow
+   ========================================================================== */
+
+:root {
+  --color-blue: #ADD0FF;
+  --color-blue-tint: #edf4ff;
+  --color-yellow: #e3f08e;
+  --color-yellow-tint: #fafde8;
+  --color-crimson: #a60321;
+  --color-crimson-tint: #fae6ea;
+  --color-black: #000000;
+  --color-dark-gray: #1f2937;
+  --color-gray: #4b5563;
+  --color-light-gray: #e5e7eb;
+  --color-white: #ffffff;
+
+  --bg-primary: #f5f8fc;
+  --bg-secondary: #ffffff;
+  --bg-card: #ffffff;
+  --border-color: #000000;
+  --border-subtle: #cbd5e1;
+
+  --text-main: #000000;
+  --text-muted: #374151;
+  --text-dim: #64748b;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --shadow-crisp: 2.5px 2.5px 0px #000000;
+  --shadow-hover: 4px 4px 0px #000000;
+  --transition: all 0.15s ease-in-out;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 100%;
+  max-width: 100vw;
+  overflow-x: hidden; /* Strict overflow prevention */
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background-color: var(--bg-primary);
+  color: var(--text-main);
+  line-height: 1.5;
+  padding-bottom: 2.5rem;
+  -webkit-font-smoothing: antialiased;
+}
+
+.container {
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 1.25rem 1rem;
+  box-sizing: border-box;
+  overflow-x: hidden;
+}
+
+/* ==========================================================================
+   Safety Banner
+   ========================================================================== */
+.safety-banner {
+  background-color: var(--color-yellow);
+  color: var(--color-black);
+  border: 2px solid var(--color-black);
+  border-radius: var(--radius-sm);
+  padding: 0.85rem 1.15rem;
+  margin-bottom: 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  box-shadow: var(--shadow-crisp);
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.safety-banner svg {
+  flex-shrink: 0;
+  stroke: var(--color-black);
+}
+
+/* ==========================================================================
+   Header Bar
+   ========================================================================== */
+.header-bar {
+  background-color: var(--bg-secondary);
+  border: 2.5px solid var(--color-black);
+  border-radius: var(--radius-md);
+  padding: 1.15rem 1.35rem;
+  margin-bottom: 1.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  box-shadow: var(--shadow-crisp);
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.brand-info {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.brand-icon {
+  width: 48px;
+  height: 48px;
+  background-color: var(--color-blue);
+  color: var(--color-black);
+  border: 2px solid var(--color-black);
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+  font-size: 1.25rem;
+  box-shadow: 1.5px 1.5px 0px #000000;
+  flex-shrink: 0;
+}
+
+.brand-title {
+  font-size: 1.35rem;
+  font-weight: 900;
+  color: var(--color-black);
+  letter-spacing: -0.02em;
+}
+
+.brand-subtitle {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.header-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border: 1.5px solid var(--color-black);
+  box-shadow: 1.5px 1.5px 0px #000000;
+  flex-shrink: 0;
+}
+
+.badge-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1px solid var(--color-black);
+}
+
+.badge-mock {
+  background-color: var(--color-yellow);
+  color: var(--color-black);
+}
+.badge-mock .badge-dot { background-color: var(--color-black); }
+
+.badge-live {
+  background-color: var(--color-blue);
+  color: var(--color-black);
+}
+.badge-live .badge-dot { background-color: var(--color-black); }
+
+.badge-online {
+  background-color: var(--color-yellow);
+  color: var(--color-black);
+}
+.badge-online .badge-dot { background-color: var(--color-black); }
+
+.badge-offline {
+  background-color: var(--color-crimson);
+  color: #ffffff;
+  border-color: var(--color-black);
+}
+.badge-offline .badge-dot { background-color: #ffffff; border-color: var(--color-black); }
+
+.badge-backend {
+  background-color: var(--color-blue-tint);
+  color: var(--color-black);
+}
+
+.meta-item {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.meta-item strong {
+  color: var(--color-black);
+}
+
+/* ==========================================================================
+   Controls Bar
+   ========================================================================== */
+.controls-bar {
+  background-color: var(--bg-secondary);
+  border: 2.5px solid var(--color-black);
+  border-radius: var(--radius-md);
+  padding: 0.85rem 1.15rem;
+  margin-bottom: 1.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  box-shadow: var(--shadow-crisp);
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.controls-left {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+  width: 100%;
+}
+
+.btn-group {
+  display: inline-flex;
+  border-radius: var(--radius-sm);
+  background: var(--bg-primary);
+  padding: 3px;
+  border: 1.5px solid var(--color-black);
+}
+
+.btn-toggle {
+  background: transparent;
+  color: var(--color-gray);
+  border: none;
+  padding: 0.45rem 0.95rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.btn-toggle.active {
+  background: var(--color-blue);
+  color: var(--color-black);
+  border: 1px solid var(--color-black);
+  box-shadow: 1px 1px 0px #000000;
+}
+
+.btn-action {
+  background: var(--color-white);
+  color: var(--color-black);
+  border: 2px solid var(--color-black);
+  padding: 0.45rem 1rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.85rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  box-shadow: var(--shadow-crisp);
+  transition: var(--transition);
+}
+
+.btn-action:hover {
+  background-color: var(--color-yellow);
+  box-shadow: var(--shadow-hover);
+  transform: translate(-1.5px, -1.5px);
+}
+
+.btn-action:active {
+  transform: translate(1px, 1px);
+  box-shadow: none;
+}
+
+.btn-spotcheck {
+  background-color: var(--color-yellow);
+}
+
+/* ==========================================================================
+   Telemetry Cards Grid (Dynamic Responsive Fit)
+   ========================================================================== */
+.section-title {
+  font-size: 1.05rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-black);
+  margin-bottom: 0.85rem;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.telemetry-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  gap: 1.15rem;
+  margin-bottom: 1.75rem;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.card {
+  background-color: var(--bg-secondary);
+  border: 2.5px solid var(--color-black);
+  border-radius: var(--radius-md);
+  padding: 1.25rem 1.35rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: var(--shadow-crisp);
+  transition: var(--transition);
+  position: relative;
+  min-height: 190px;
+  width: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.card:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: var(--shadow-hover);
+}
+
+/* Card Accent Tops */
+.card-crimson {
+  border-top: 7px solid var(--color-crimson);
+}
+
+.card-blue {
+  border-top: 7px solid var(--color-blue);
+}
+
+.card-yellow {
+  border-top: 7px solid var(--color-yellow);
+}
+
+.card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 3.2rem; /* Stable header height */
+  margin-bottom: 0.65rem;
+}
+
+/* Card Header Labels */
+.card-label {
+  font-size: 1.15rem;
+  font-weight: 900;
+  color: var(--color-black);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+}
+
+.card-icon {
+  width: 24px;
+  height: 24px;
+  stroke: var(--color-black);
+  stroke-width: 2.3;
+  flex-shrink: 0;
+}
+
+.card-crimson .card-icon {
+  stroke: var(--color-crimson);
+}
+
+.card-main {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  height: 2.85rem;
+  margin-bottom: 0.35rem;
+}
+
+.card-value {
+  font-size: 2.5rem;
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  color: var(--color-black);
+  line-height: 1;
+}
+
+.card-value.unavailable {
+  color: var(--text-dim);
+  font-size: 1.95rem;
+  font-weight: 800;
+}
+
+.card-unit {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--text-muted);
+}
+
+.card-footer {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1.5px solid var(--color-light-gray);
+  padding-top: 0.65rem;
+  margin-top: auto;
+  white-space: nowrap;
+}
+
+/* Status Pills */
+.status-pill {
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 0.28rem 0.55rem;
+  border-radius: 9999px;
+  border: 1.5px solid var(--color-black);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 84px;
+  flex-shrink: 0;
+  box-sizing: border-box;
+}
+
+.status-pill.normal {
+  background-color: var(--color-yellow);
+  color: var(--color-black);
+}
+
+.status-pill.blue {
+  background-color: var(--color-blue);
+  color: var(--color-black);
+}
+
+.status-pill.crimson {
+  background-color: var(--color-crimson);
+  color: #ffffff;
+}
+
+.status-pill.warning {
+  background-color: var(--color-yellow);
+  color: var(--color-black);
+}
+
+.status-pill.alert {
+  background-color: var(--color-crimson);
+  color: #ffffff;
+  border-color: var(--color-black);
+}
+
+.status-pill.dim {
+  background-color: var(--color-light-gray);
+  color: var(--text-dim);
+  border-color: var(--border-subtle);
+}
+
+/* Progress track */
+.progress-track {
+  width: 100%;
+  height: 9px;
+  background-color: var(--color-light-gray);
+  border: 1.5px solid var(--color-black);
+  border-radius: 9999px;
+  overflow: hidden;
+  margin: 0.4rem 0;
+}
+
+.progress-fill {
+  height: 100%;
+  background-color: var(--color-blue);
+  border-radius: 9999px;
+  transition: width 0.35s ease;
+}
+
+/* Pulse animation for heart status icon */
+.pulse-icon {
+  display: inline-block;
+  animation: pulse-line 1s infinite;
+}
+
+@keyframes pulse-line {
+  0% { transform: scale(1); }
+  30% { transform: scale(1.22); }
+  50% { transform: scale(1); }
+}
+
+/* ==========================================================================
+   Historical Charts Grid (Mobile Contained & Bounded)
+   ========================================================================== */
+.charts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr));
+  gap: 1.25rem;
+  margin-bottom: 2rem;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.chart-card {
+  background-color: var(--bg-secondary);
+  border: 2.5px solid var(--color-black);
+  border-radius: var(--radius-md);
+  padding: 1.25rem;
+  box-shadow: var(--shadow-crisp);
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0; /* Crucial for preventing CSS Grid child overflow */
+  overflow: hidden;
+}
+
+.chart-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.35rem;
+  margin-bottom: 0.75rem;
+  width: 100%;
+}
+
+.chart-title {
+  font-size: 1.1rem;
+  font-weight: 900;
+  color: var(--color-black);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  letter-spacing: -0.01em;
+}
+
+.chart-subtitle {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  font-weight: 600;
+  white-space: normal;
+}
+
+.chart-wrapper {
+  position: relative;
+  height: 240px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.chart-wrapper canvas {
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box;
+}
+
+/* ==========================================================================
+   Alert Callout Banner
+   ========================================================================== */
+.alert-callout {
+  background-color: var(--color-crimson);
+  color: #ffffff;
+  border: 2px solid var(--color-black);
+  border-radius: var(--radius-sm);
+  padding: 0.85rem 1.15rem;
+  margin-bottom: 1.25rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: var(--shadow-crisp);
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.alert-callout.show {
+  display: flex;
+}
+
+/* ==========================================================================
+   Footer
+   ========================================================================== */
+.footer {
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  font-weight: 700;
+  padding-top: 1.75rem;
+  border-top: 2px solid var(--color-black);
+  width: 100%;
+}
+
+/* ==========================================================================
+   Mobile & Responsive Media Queries (Zero Overflow Guarantee)
+   ========================================================================== */
+@media (max-width: 768px) {
+  .container {
+    padding: 0.85rem 0.65rem;
+  }
+
+  .header-bar {
+    padding: 1rem;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+
+  .brand-info {
+    width: 100%;
+  }
+
+  .brand-title {
+    font-size: 1.25rem;
+  }
+
+  .header-meta {
+    width: 100%;
+    justify-content: flex-start;
+    gap: 0.45rem;
+  }
+
+  .controls-bar {
+    padding: 0.65rem 0.85rem;
+  }
+
+  .controls-left {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    width: 100%;
+  }
+
+  .controls-left .btn-group {
+    width: 100%;
+    display: flex;
+  }
+
+  .controls-left .btn-group .btn-toggle {
+    flex: 1;
+    text-align: center;
+    padding: 0.45rem 0.5rem;
+    font-size: 0.82rem;
+  }
+
+  .controls-left .btn-action {
+    flex: 1;
+    justify-content: center;
+    padding: 0.45rem 0.5rem;
+    font-size: 0.82rem;
+  }
+
+  .telemetry-grid {
+    grid-template-columns: 1fr;
+    gap: 0.95rem;
+  }
+
+  .charts-grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .chart-card {
+    padding: 1rem 0.85rem;
+  }
+
+  .chart-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25rem;
+  }
+
+  .chart-title {
+    font-size: 1.05rem;
+  }
+
+  .chart-wrapper {
+    height: 220px;
+  }
+
+  .card {
+    padding: 1.15rem 1rem;
+  }
+
+  .card-top {
+    min-height: auto;
+    margin-bottom: 0.5rem;
+  }
+
+  .card-label {
+    font-size: 1.1rem;
+  }
+
+  .card-value {
+    font-size: 2.3rem;
+  }
+
+  .status-pill {
+    font-size: 0.7rem;
+    padding: 0.22rem 0.45rem;
+    min-width: 78px;
+  }
+}
+
+@media (max-width: 480px) {
+  .container {
+    padding: 0.5rem 0.45rem;
+  }
+
+  .header-bar {
+    padding: 0.85rem;
+  }
+
+  .brand-icon {
+    width: 42px;
+    height: 42px;
+    font-size: 1.15rem;
+  }
+
+  .brand-title {
+    font-size: 1.15rem;
+  }
+
+  .brand-subtitle {
+    font-size: 0.76rem;
+  }
+
+  .badge {
+    font-size: 0.68rem;
+    padding: 0.22rem 0.5rem;
+  }
+
+  .meta-item {
+    font-size: 0.76rem;
+  }
+
+  .card {
+    padding: 1rem 0.85rem;
+    min-height: auto;
+  }
+
+  .card-top {
+    gap: 0.35rem;
+  }
+
+  .card-label {
+    font-size: 1.05rem;
+  }
+
+  .card-icon {
+    width: 22px;
+    height: 22px;
+  }
+
+  .status-pill {
+    font-size: 0.65rem;
+    padding: 0.2rem 0.4rem;
+    min-width: 72px;
+  }
+
+  .card-value {
+    font-size: 2.1rem;
+  }
+
+  .card-main {
+    height: 2.5rem;
+  }
+
+  .card-footer {
+    font-size: 0.72rem;
+  }
+
+  .chart-wrapper {
+    height: 200px;
+  }
+}

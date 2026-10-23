@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Pocket Health Companion — Telemetry Dashboard</title>
+  
+  <!-- Browser Tab Logo (Favicon) in Project Colors -->
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect x='3' y='3' width='58' height='58' rx='14' fill='%23ADD0FF' stroke='%23000000' stroke-width='4.5'/><path d='M9 33 L21 33 L27 16 L37 48 L43 33 L55 33' fill='none' stroke='%23a60321' stroke-width='5.5' stroke-linecap='round' stroke-linejoin='round'/><circle cx='48' cy='16' r='5' fill='%23e3f08e' stroke='%23000000' stroke-width='2.5'/></svg>">
+  
+  <!-- Modern Font & Stylesheet -->
+  <link rel="stylesheet" href="css/style.css">
+  
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+  <div class="container">
+
+    <!-- 1. Mandatory Safety & Wellness Notice (No Emojis) -->
+    <div class="safety-banner" role="alert">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="12" y1="8" x2="12" y2="12"></line>
+        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+      </svg>
+      <div>
+        <strong>Notice:</strong> Educational / Wellness prototype — not a certified medical diagnostic device. Vital sign indicators are for demonstration and experimental monitoring only.
+      </div>
+    </div>
+
+    <!-- 2. Header Bar -->
+    <header class="header-bar">
+      <div class="brand-info">
+        <div class="brand-icon">SP</div>
+        <div>
+          <h1 class="brand-title">Smart Pocket Companion</h1>
+          <p class="brand-subtitle">IoT Portable Wellness & Environmental Telemetry</p>
+        </div>
+      </div>
+
+      <div class="header-meta">
+        <span id="data-source-badge" class="badge badge-mock">
+          <span class="badge-dot"></span>
+          MOCK DATA
+        </span>
+
+        <span id="device-status-badge" class="badge badge-online">
+          <span class="badge-dot"></span>
+          ONLINE
+        </span>
+
+        <span id="backend-status-badge" class="badge badge-backend" style="display: none;">
+          API CONNECTED
+        </span>
+
+        <div class="meta-item">
+          <strong>Device:</strong>
+          <span id="device-id-text">smart-pocket-01</span>
+        </div>
+
+        <div class="meta-item">
+          <strong>Updated:</strong>
+          <span id="last-updated-text">Just now</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- 3. Controls & Configuration Bar -->
+    <section class="controls-bar">
+      <div class="controls-left">
+        <div class="btn-group" role="group" aria-label="Data source mode">
+          <button id="btn-mode-mock" class="btn-toggle active" type="button">Mock Data</button>
+          <button id="btn-mode-live" class="btn-toggle" type="button">Live API</button>
+        </div>
+
+        <button id="btn-pause" class="btn-action" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="6" y="4" width="4" height="16"></rect>
+            <rect x="14" y="4" width="4" height="16"></rect>
+          </svg>
+          <span id="btn-pause-text">Pause</span>
+        </button>
+
+        <button id="btn-spot-check" class="btn-action btn-spotcheck" type="button" title="Simulates a 15-second spot check measurement">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="22" y1="12" x2="18" y2="12"></line>
+            <line x1="6" y1="12" x2="2" y2="12"></line>
+            <line x1="12" y1="6" x2="12" y2="2"></line>
+            <line x1="12" y1="22" x2="12" y2="18"></line>
+          </svg>
+          <span id="btn-spot-check-text">Spot-Check</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Error / Timeout Callout -->
+    <div id="alert-banner" class="alert-callout">
+      <span id="alert-text">Connection alert message</span>
+      <button onclick="document.getElementById('alert-banner').classList.remove('show')" style="background:transparent; border:none; color:inherit; cursor:pointer; font-weight:900; font-size:1.1rem;">&times;</button>
+    </div>
+
+    <!-- 4. Vital Signs Section (Clean SVG Icons) -->
+    <h2 class="section-title">
+      <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+        <path d="M22 12h-4l-3 9L9 3l-3 9H2"></path>
+      </svg>
+      Physiological Indicators
+    </h2>
+
+    <div class="telemetry-grid">
+      <!-- Heart Rate Card -->
+      <div class="card card-crimson">
+        <div class="card-top">
+          <span class="card-label">
+            <svg id="heart-pulse-icon" class="card-icon pulse-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+            </svg>
+            Heart Rate
+          </span>
+          <span id="pill-heart-rate" class="status-pill normal">Normal</span>
+        </div>
+        <div class="card-main">
+          <span id="val-heart-rate" class="card-value">--</span>
+          <span class="card-unit">BPM</span>
+        </div>
+        <div class="card-footer">
+          <span>Target: 60 – 100 BPM</span>
+          <span>Real-Time Pulse</span>
+        </div>
+      </div>
+
+      <!-- SpO2 Card -->
+      <div class="card card-blue">
+        <div class="card-top">
+          <span class="card-label">
+            <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
+            </svg>
+            Blood Oxygen
+          </span>
+          <span id="pill-spo2" class="status-pill blue">Optimal</span>
+        </div>
+        <div class="card-main">
+          <span id="val-spo2" class="card-value">--</span>
+          <span class="card-unit">% SpO₂</span>
+        </div>
+        <div class="progress-track">
+          <div id="bar-spo2" class="progress-fill" style="width: 0%;"></div>
+        </div>
+        <div class="card-footer">
+          <span>Target: ≥ 95%</span>
+          <span>Blood Oxygenation</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. Environmental & Motion Section -->
+    <h2 class="section-title">
+      <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+        <circle cx="12" cy="12" r="4"></circle>
+        <path d="M12 2v2"></path>
+        <path d="M12 20v2"></path>
+        <path d="m4.93 4.93 1.41 1.41"></path>
+        <path d="m17.66 17.66 1.41 1.41"></path>
+        <path d="M2 12h2"></path>
+        <path d="M20 12h2"></path>
+        <path d="m6.34 17.66-1.41 1.41"></path>
+        <path d="m19.07 4.93-1.41 1.41"></path>
+      </svg>
+      Ambient & Motion Sensing
+    </h2>
+
+    <div class="telemetry-grid">
+      <!-- Temperature Card -->
+      <div class="card card-yellow">
+        <div class="card-top">
+          <span class="card-label">
+            <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"></path>
+            </svg>
+            Temperature
+          </span>
+          <span id="pill-temperature" class="status-pill normal">Normal</span>
+        </div>
+        <div class="card-main">
+          <span id="val-temperature" class="card-value">--</span>
+          <span class="card-unit">°C</span>
+        </div>
+        <div class="card-footer">
+          <span>Ambient Comfort</span>
+          <span>Comfort: 20–26°C</span>
+        </div>
+      </div>
+
+      <!-- Humidity Card -->
+      <div class="card card-blue">
+        <div class="card-top">
+          <span class="card-label">
+            <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
+            </svg>
+            Relative Humidity
+          </span>
+          <span id="pill-humidity" class="status-pill blue">Optimal</span>
+        </div>
+        <div class="card-main">
+          <span id="val-humidity" class="card-value">--</span>
+          <span class="card-unit">% RH</span>
+        </div>
+        <div class="card-footer">
+          <span>Air Moisture</span>
+          <span>Ideal: 30 – 60 %</span>
+        </div>
+      </div>
+
+      <!-- Air Quality Card -->
+      <div class="card card-yellow">
+        <div class="card-top">
+          <span class="card-label">
+            <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"></path>
+            </svg>
+            Air Quality Index
+          </span>
+          <span id="pill-air-quality" class="status-pill normal">Clean</span>
+        </div>
+        <div class="card-main">
+          <span id="val-air-quality" class="card-value">--</span>
+          <span class="card-unit">raw</span>
+        </div>
+        <div class="card-footer">
+          <span>Air Quality Trend</span>
+          <span>Relative Scale</span>
+        </div>
+      </div>
+
+      <!-- Motion & Activity Card -->
+      <div class="card card-crimson">
+        <div class="card-top">
+          <span class="card-label">
+            <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+            </svg>
+            Motion State
+          </span>
+          <span id="pill-motion" class="status-pill dim">Stationary</span>
+        </div>
+        <div class="card-main">
+          <span id="val-motion" class="card-value" style="font-size: 1.85rem;">Resting</span>
+        </div>
+        <div class="card-footer">
+          <span>Activity Tracking</span>
+          <span>Motion Status</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6. Historical Trends Section -->
+    <h2 class="section-title">
+      <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+        <line x1="18" y1="20" x2="18" y2="10"></line>
+        <line x1="12" y1="20" x2="12" y2="4"></line>
+        <line x1="6" y1="20" x2="6" y2="14"></line>
+      </svg>
+      Historical Telemetry Trends
+    </h2>
+
+    <div class="charts-grid">
+      <!-- Vitals Chart -->
+      <div class="chart-card">
+        <div class="chart-header">
+          <h3 class="chart-title">Vital Signs History (HR & SpO₂)</h3>
+          <span class="chart-subtitle">Gaps indicate finger off sensor</span>
+        </div>
+        <div class="chart-wrapper">
+          <canvas id="chart-vitals"></canvas>
+        </div>
+      </div>
+
+      <!-- Environmental Chart -->
+      <div class="chart-card">
+        <div class="chart-header">
+          <h3 class="chart-title">Environmental History (Temp & Humidity)</h3>
+          <span class="chart-subtitle">Ambient trend logging</span>
+        </div>
+        <div class="chart-wrapper">
+          <canvas id="chart-environment"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <p>Smart Pocket — IoT Health Companion | Developed by Ali Ahmed</p>
+    </footer>
+
+  </div>
+
+  <!-- Local Configuration (Ignored by Git) -->
+  <script src="js/config.js"></script>
+
+  <!-- Application Logic Modules in Dependency Order -->
+  <script src="js/telemetry.js"></script>
+  <script src="js/mockData.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/apiService.js"></script>
+  <script src="js/app.js"></script>
+
+</body>
+</html>

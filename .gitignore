@@ -1,0 +1,24 @@
+# ==========================================
+# Git Ignore — Smart Pocket Health Companion
+# ==========================================
+
+# Local Configuration & Credentials
+dashboard/js/config.js
+.env
+*.env
+*.env.local
+
+# Operating System Files
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.DS_Store
+
+# Editor & IDE Directories
+.vscode/
+.idea/
+
+# Node / Build artifacts (if added later)
+node_modules/
+dist/
+build/

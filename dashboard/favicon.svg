@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Rounded Base Badge (#ADD0FF) -->
+  <rect x="3" y="3" width="58" height="58" rx="14" fill="#ADD0FF" stroke="#000000" stroke-width="4.5"/>
+  
+  <!-- Subtle Shadow Detail -->
+  <rect x="5" y="5" width="54" height="54" rx="12" fill="none" stroke="#000000" stroke-width="1" opacity="0.15"/>
+  
+  <!-- Crimson ECG Vital Pulse Wave (#a60321) -->
+  <path d="M9 33 L21 33 L27 16 L37 48 L43 33 L55 33" fill="none" stroke="#a60321" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+  
+  <!-- Sensor / Telemetry Accent Dot (#e3f08e) -->
+  <circle cx="48" cy="16" r="5" fill="#e3f08e" stroke="#000000" stroke-width="2.5"/>
+</svg>

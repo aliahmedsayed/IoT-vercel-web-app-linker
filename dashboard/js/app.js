@@ -1,0 +1,358 @@
+/**
+ * Smart Pocket Health Companion — Main Dashboard Controller
+ * Role: Integrates Mock Engine, API Service, Validator, and Charts.
+ * Controls mode switching (MOCK vs LIVE), polling loop, and UI DOM bindings.
+ */
+
+(function () {
+  'use strict';
+
+  // Application State
+  const state = {
+    mode: 'MOCK',           // 'MOCK' or 'LIVE'
+    isPaused: false,
+    pollIntervalMs: 3000,   // 3s for mock, 5s for live
+    pollTimer: null,
+    deviceOnline: true,
+    backendOnline: false,
+    lastValidReading: null,
+    consecutiveFailures: 0
+  };
+
+  // DOM Elements
+  const dom = {
+    // Header & Meta
+    dataSourceBadge: document.getElementById('data-source-badge'),
+    deviceStatusBadge: document.getElementById('device-status-badge'),
+    backendStatusBadge: document.getElementById('backend-status-badge'),
+    deviceIdText: document.getElementById('device-id-text'),
+    lastUpdatedText: document.getElementById('last-updated-text'),
+    alertBanner: document.getElementById('alert-banner'),
+    alertText: document.getElementById('alert-text'),
+
+    // Mode Buttons
+    btnModeMock: document.getElementById('btn-mode-mock'),
+    btnModeLive: document.getElementById('btn-mode-live'),
+    btnPause: document.getElementById('btn-pause'),
+    btnPauseText: document.getElementById('btn-pause-text'),
+    btnSpotCheck: document.getElementById('btn-spot-check'),
+    btnSpotCheckText: document.getElementById('btn-spot-check-text'),
+    apiUrlInput: document.getElementById('api-url-input'),
+
+    // Vitals Cards
+    hrValue: document.getElementById('val-heart-rate'),
+    hrPill: document.getElementById('pill-heart-rate'),
+    hrPulse: document.getElementById('heart-pulse-icon'),
+    spo2Value: document.getElementById('val-spo2'),
+    spo2Pill: document.getElementById('pill-spo2'),
+    spo2Progress: document.getElementById('bar-spo2'),
+
+    // Environment Cards
+    tempValue: document.getElementById('val-temperature'),
+    tempPill: document.getElementById('pill-temperature'),
+    humValue: document.getElementById('val-humidity'),
+    humPill: document.getElementById('pill-humidity'),
+    airValue: document.getElementById('val-air-quality'),
+    airPill: document.getElementById('pill-air-quality'),
+
+    // Motion Card
+    motionValue: document.getElementById('val-motion'),
+    motionPill: document.getElementById('pill-motion')
+  };
+
+  /**
+   * Initializes Application on DOM ready
+   */
+  function init() {
+    console.log('[App] Initializing Smart Pocket Dashboard...');
+
+    // Initialize charts
+    DashboardCharts.initCharts('chart-vitals', 'chart-environment');
+
+    // Populate charts with initial mock historical data
+    const initialHistory = MockDataEngine.generateHistory(25, 6);
+    DashboardCharts.loadHistory(initialHistory);
+
+    // Setup Event Listeners
+    setupEvents();
+
+    // Populate API URL from storage
+    if (dom.apiUrlInput) {
+      dom.apiUrlInput.value = ApiService.getBaseUrl();
+    }
+
+    // Start Telemetry Stream
+    setMode('MOCK');
+  }
+
+  /**
+   * Event Listeners Registration
+   */
+  function setupEvents() {
+    dom.btnModeMock?.addEventListener('click', () => setMode('MOCK'));
+    dom.btnModeLive?.addEventListener('click', () => setMode('LIVE'));
+
+    dom.btnPause?.addEventListener('click', () => {
+      state.isPaused = !state.isPaused;
+      if (dom.btnPauseText) {
+        dom.btnPauseText.textContent = state.isPaused ? 'Resume' : 'Pause';
+      }
+      if (!state.isPaused) tick();
+    });
+
+    dom.btnSpotCheck?.addEventListener('click', triggerSpotCheck);
+
+    dom.apiUrlInput?.addEventListener('change', (e) => {
+      ApiService.setBaseUrl(e.target.value);
+      if (state.mode === 'LIVE') {
+        tick();
+      }
+    });
+  }
+
+  /**
+   * Switches Between MOCK and LIVE Mode
+   */
+  function setMode(newMode) {
+    state.mode = newMode;
+    console.log(`[App] Switched to mode: ${newMode}`);
+
+    if (newMode === 'MOCK') {
+      dom.btnModeMock.classList.add('active');
+      dom.btnModeLive.classList.remove('active');
+      dom.dataSourceBadge.textContent = 'MOCK DATA';
+      dom.dataSourceBadge.className = 'badge badge-mock';
+      dom.backendStatusBadge.style.display = 'none';
+      hideAlert();
+      state.pollIntervalMs = 3000;
+    } else {
+      dom.btnModeLive.classList.add('active');
+      dom.btnModeMock.classList.remove('active');
+      dom.dataSourceBadge.textContent = 'LIVE API';
+      dom.dataSourceBadge.className = 'badge badge-live';
+      dom.backendStatusBadge.style.display = 'inline-flex';
+      state.pollIntervalMs = 5000;
+    }
+
+    resetTimer();
+    tick();
+  }
+
+  /**
+   * Resets Polling Timer
+   */
+  function resetTimer() {
+    if (state.pollTimer) {
+      clearInterval(state.pollTimer);
+    }
+    state.pollTimer = setInterval(tick, state.pollIntervalMs);
+  }
+
+  /**
+   * Main Polling Tick Loop
+   */
+  async function tick() {
+    if (state.isPaused) return;
+
+    if (state.mode === 'MOCK') {
+      handleMockTick();
+    } else {
+      await handleLiveTick();
+    }
+  }
+
+  /**
+   * Processes a single Mock Stream Tick
+   */
+  function handleMockTick() {
+    const rawPayload = MockDataEngine.generateReading();
+    const normalized = TelemetryValidator.normalize(rawPayload);
+
+    updateUI(normalized, true);
+    DashboardCharts.addDataPoint(normalized);
+  }
+
+  /**
+   * Processes a single Live REST API Stream Tick
+   */
+  async function handleLiveTick() {
+    const res = await ApiService.fetchLatestReading();
+
+    if (res.success && res.data) {
+      state.consecutiveFailures = 0;
+      state.backendOnline = true;
+      hideAlert();
+      updateBackendStatus(true);
+
+      const normalized = TelemetryValidator.normalize(res.data);
+      updateUI(normalized, false);
+      DashboardCharts.addDataPoint(normalized);
+    } else if (!res.skipped) {
+      state.consecutiveFailures++;
+      state.backendOnline = false;
+      updateBackendStatus(false);
+
+      showAlert(`Backend connection failure: ${res.error || 'Server unreachable'}`);
+
+      // If backend is down, keep showing last valid reading marked stale
+      if (state.lastValidReading) {
+        state.lastValidReading.isStale = true;
+        updateUI(state.lastValidReading, false);
+      }
+    }
+  }
+
+  /**
+   * Updates all DOM elements with normalized telemetry
+   */
+  function updateUI(data, isMock) {
+    state.lastValidReading = data;
+
+    // Header updates
+    if (dom.deviceIdText) dom.deviceIdText.textContent = data.deviceId;
+
+    const timeStr = new Date(data.timestamp).toLocaleTimeString();
+    if (dom.lastUpdatedText) {
+      dom.lastUpdatedText.textContent = `${timeStr} ${data.isStale ? '(Stale)' : ''}`;
+    }
+
+    // Device status: Online if fresh, Offline if stale or errors
+    if (data.isStale) {
+      dom.deviceStatusBadge.textContent = 'STALE / OFFLINE';
+      dom.deviceStatusBadge.className = 'badge badge-offline';
+    } else {
+      dom.deviceStatusBadge.textContent = 'ONLINE';
+      dom.deviceStatusBadge.className = 'badge badge-online';
+    }
+
+    // Vital Signs: Heart Rate
+    if (dom.hrValue) {
+      dom.hrValue.textContent = data.heartRate.display;
+      dom.hrValue.className = data.heartRate.isAvailable ? 'card-value' : 'card-value unavailable';
+    }
+    if (dom.hrPill) {
+      dom.hrPill.textContent = data.heartRate.label;
+      dom.hrPill.className = `status-pill ${data.heartRate.status}`;
+    }
+    if (dom.hrPulse) {
+      dom.hrPulse.style.display = data.heartRate.isAvailable ? 'inline-block' : 'none';
+    }
+
+    // Vital Signs: SpO2
+    if (dom.spo2Value) {
+      dom.spo2Value.textContent = data.spo2.display;
+      dom.spo2Value.className = data.spo2.isAvailable ? 'card-value' : 'card-value unavailable';
+    }
+    if (dom.spo2Pill) {
+      dom.spo2Pill.textContent = data.spo2.label;
+      dom.spo2Pill.className = `status-pill ${data.spo2.status}`;
+    }
+    if (dom.spo2Progress) {
+      dom.spo2Progress.style.width = data.spo2.isAvailable ? `${data.spo2.value}%` : '0%';
+      dom.spo2Progress.style.backgroundColor = data.spo2.status === 'normal' ? 'var(--color-blue)' : 'var(--color-crimson)';
+    }
+
+    // Environmental: Temperature
+    if (dom.tempValue) {
+      dom.tempValue.textContent = data.temperature.display;
+      dom.tempValue.className = data.temperature.isAvailable ? 'card-value' : 'card-value unavailable';
+    }
+    if (dom.tempPill) {
+      dom.tempPill.textContent = data.temperature.label;
+      dom.tempPill.className = `status-pill ${data.temperature.status}`;
+    }
+
+    // Environmental: Humidity
+    if (dom.humValue) {
+      dom.humValue.textContent = data.humidity.display;
+      dom.humValue.className = data.humidity.isAvailable ? 'card-value' : 'card-value unavailable';
+    }
+    if (dom.humPill) {
+      dom.humPill.textContent = data.humidity.label;
+      dom.humPill.className = `status-pill ${data.humidity.status}`;
+    }
+
+    // Environmental: Air Quality (Raw MQ-135)
+    if (dom.airValue) {
+      dom.airValue.textContent = data.airQuality.display;
+      dom.airValue.className = data.airQuality.isAvailable ? 'card-value' : 'card-value unavailable';
+    }
+    if (dom.airPill) {
+      dom.airPill.textContent = data.airQuality.label;
+      dom.airPill.className = `status-pill ${data.airQuality.status}`;
+    }
+
+    // Motion & Activity
+    if (dom.motionValue) {
+      dom.motionValue.textContent = data.activity.display;
+    }
+    if (dom.motionPill) {
+      dom.motionPill.textContent = data.activity.status === 'normal' ? 'Active' : 'Stationary';
+      dom.motionPill.className = `status-pill ${data.activity.status}`;
+    }
+  }
+
+  /**
+   * Updates Backend status pill
+   */
+  function updateBackendStatus(isOnline) {
+    if (!dom.backendStatusBadge) return;
+    if (isOnline) {
+      dom.backendStatusBadge.textContent = 'API CONNECTED';
+      dom.backendStatusBadge.className = 'badge badge-online';
+    } else {
+      dom.backendStatusBadge.textContent = 'API DISCONNECTED';
+      dom.backendStatusBadge.className = 'badge badge-offline';
+    }
+  }
+
+  /**
+   * Triggers a Simulated 15-second Spot-Check
+   */
+  function triggerSpotCheck() {
+    if (dom.btnSpotCheck) {
+      dom.btnSpotCheck.disabled = true;
+      dom.btnSpotCheck.classList.add('btn-pulse');
+    }
+
+    MockDataEngine.simulateSpotCheck(
+      (reading, secondsLeft) => {
+        if (dom.btnSpotCheckText) {
+          dom.btnSpotCheckText.textContent = `Testing (${secondsLeft}s)...`;
+        }
+        const normalized = TelemetryValidator.normalize(reading);
+        updateUI(normalized, true);
+        DashboardCharts.addDataPoint(normalized);
+      },
+      (finalReading) => {
+        if (dom.btnSpotCheck) {
+          dom.btnSpotCheck.disabled = false;
+          dom.btnSpotCheck.classList.remove('btn-pulse');
+        }
+        if (dom.btnSpotCheckText) {
+          dom.btnSpotCheckText.textContent = 'Spot-Check';
+        }
+      }
+    );
+  }
+
+  function showAlert(message) {
+    if (dom.alertBanner && dom.alertText) {
+      dom.alertText.textContent = message;
+      dom.alertBanner.classList.add('show');
+    }
+  }
+
+  function hideAlert() {
+    if (dom.alertBanner) {
+      dom.alertBanner.classList.remove('show');
+    }
+  }
+
+  // Self-start when DOM loaded
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
