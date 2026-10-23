@@ -35,6 +35,7 @@
     btnModeLive: document.getElementById('btn-mode-live'),
     btnPause: document.getElementById('btn-pause'),
     btnPauseText: document.getElementById('btn-pause-text'),
+    btnPauseIcon: document.getElementById('btn-pause-icon'),
     btnSpotCheck: document.getElementById('btn-spot-check'),
     btnSpotCheckText: document.getElementById('btn-spot-check-text'),
     apiUrlInput: document.getElementById('api-url-input'),
@@ -92,13 +93,7 @@
     dom.btnModeMock?.addEventListener('click', () => setMode('MOCK'));
     dom.btnModeLive?.addEventListener('click', () => setMode('LIVE'));
 
-    dom.btnPause?.addEventListener('click', () => {
-      state.isPaused = !state.isPaused;
-      if (dom.btnPauseText) {
-        dom.btnPauseText.textContent = state.isPaused ? 'Resume' : 'Pause';
-      }
-      if (!state.isPaused) tick();
-    });
+    dom.btnPause?.addEventListener('click', togglePause);
 
     dom.btnSpotCheck?.addEventListener('click', triggerSpotCheck);
 
@@ -107,7 +102,46 @@
       if (state.mode === 'LIVE') {
         tick();
       }
+
     });
+  }
+
+  /**
+   * Toggles Telemetry Pause / Resume state and updates button icon and color
+   */
+  function togglePause() {
+    state.isPaused = !state.isPaused;
+    updatePauseButtonUI();
+    if (!state.isPaused) {
+      tick();
+    }
+  }
+
+  function updatePauseButtonUI() {
+    if (!dom.btnPause) return;
+
+    if (state.isPaused) {
+      dom.btnPause.classList.add('is-paused');
+      if (dom.btnPauseText) dom.btnPauseText.textContent = 'Resume';
+      if (dom.btnPauseIcon) {
+        dom.btnPauseIcon.innerHTML = `
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+            <polygon points="6 4 20 12 6 20"></polygon>
+          </svg>
+        `;
+      }
+    } else {
+      dom.btnPause.classList.remove('is-paused');
+      if (dom.btnPauseText) dom.btnPauseText.textContent = 'Pause';
+      if (dom.btnPauseIcon) {
+        dom.btnPauseIcon.innerHTML = `
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+            <rect x="5" y="4" width="4.5" height="16" rx="1.5"></rect>
+            <rect x="14.5" y="4" width="4.5" height="16" rx="1.5"></rect>
+          </svg>
+        `;
+      }
+    }
   }
 
   /**

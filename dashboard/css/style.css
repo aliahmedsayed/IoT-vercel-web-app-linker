@@ -301,6 +301,45 @@ body {
   background-color: var(--color-yellow);
 }
 
+/* Pause / Resume Button Styles & Click Transitions */
+.btn-pause {
+  background-color: var(--color-white);
+  color: var(--color-black);
+  border: 2px solid var(--color-black);
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.1s ease, box-shadow 0.1s ease;
+}
+
+.btn-pause .btn-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-pause:hover {
+  background-color: var(--color-blue);
+  box-shadow: var(--shadow-hover);
+  transform: translate(-1.5px, -1.5px);
+}
+
+.btn-pause:active {
+  transform: translate(1px, 1px);
+  box-shadow: none;
+}
+
+/* Paused State: High-contrast color change on click */
+.btn-pause.is-paused {
+  background-color: var(--color-yellow);
+  color: var(--color-black);
+  border: 2px solid var(--color-black);
+  box-shadow: 2.5px 2.5px 0px #000000;
+}
+
+.btn-pause.is-paused:hover {
+  background-color: var(--color-blue);
+  box-shadow: var(--shadow-hover);
+  transform: translate(-1.5px, -1.5px);
+}
+
 /* ==========================================================================
    Telemetry Cards Grid (Dynamic Responsive Fit)
    ========================================================================== */
