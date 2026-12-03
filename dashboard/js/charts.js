@@ -267,7 +267,11 @@ const DashboardCharts = (function () {
     if (!vitalsChart || !envChart || !Array.isArray(historyArray)) return;
 
     // Sort by timestamp ascending to ensure correct time order
-    const sorted = [...historyArray].sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+    const sorted = [...historyArray].sort((a, b) => {
+      const ta = new Date(a.timestamp || a.created_at || a.time || 0).getTime();
+      const tb = new Date(b.timestamp || b.created_at || b.time || 0).getTime();
+      return ta - tb;
+    });
 
     const labels = [];
     const hrData = [];

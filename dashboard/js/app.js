@@ -16,6 +16,7 @@
     deviceOnline: true,
     backendOnline: false,
     lastValidReading: null,
+    lastLivePointKey: null,
     consecutiveFailures: 0
   };
 
@@ -159,6 +160,7 @@
       dom.backendStatusBadge.style.display = 'none';
       hideAlert();
       state.pollIntervalMs = 3000;
+      DashboardCharts.loadHistory(MockDataEngine.generateHistory(25, 6));
     } else {
       dom.btnModeLive.classList.add('active');
       dom.btnModeMock.classList.remove('active');
@@ -166,10 +168,26 @@
       dom.dataSourceBadge.className = 'badge badge-live';
       dom.backendStatusBadge.style.display = 'inline-flex';
       state.pollIntervalMs = 5000;
+      state.lastLivePointKey = null;
+      loadLiveHistory();
     }
 
     resetTimer();
     tick();
+  }
+
+  /**
+   * Loads recent cloud telemetry history when switching into LIVE mode
+   */
+  async function loadLiveHistory() {
+    const res = await ApiService.fetchHistory(25);
+    if (state.mode !== 'LIVE') return;
+
+    if (res.success && Array.isArray(res.data) && res.data.length > 0) {
+      DashboardCharts.loadHistory(res.data);
+      const latest = res.data[res.data.length - 1];
+      state.lastLivePointKey = latest.id ?? latest.created_at ?? latest.timestamp ?? null;
+    }
   }
 
   /**
@@ -220,7 +238,17 @@
 
       const normalized = TelemetryValidator.normalize(res.data);
       updateUI(normalized, false);
-      DashboardCharts.addDataPoint(normalized);
+
+      const pointKey = res.data.id ?? normalized.timestamp;
+      if (pointKey !== state.lastLivePointKey) {
+        state.lastLivePointKey = pointKey;
+        DashboardCharts.addDataPoint(normalized);
+      }
+    } else if (res.success && !res.data) {
+      state.consecutiveFailures = 0;
+      state.backendOnline = true;
+      updateBackendStatus(true);
+      showAlert('Connected to Supabase — waiting for the first sensor reading.');
     } else if (!res.skipped) {
       state.consecutiveFailures++;
       state.backendOnline = false;

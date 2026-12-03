@@ -10,17 +10,32 @@ const ApiService = (function () {
   'use strict';
 
   const appCfg = window.APP_CONFIG || {};
+  // Public Supabase defaults (Publishable keys are safe in browsers when RLS is enabled)
+  const DEFAULT_SUPABASE_URL = 'https://rlwjofsnhszkcbzpievb.supabase.co';
+  const DEFAULT_SUPABASE_KEY = 'sb_publishable_4UtUM87iGkHm1Ya6JWDiYg_K1BvoYPt';
+  const DEFAULT_SUPABASE_TABLE = 'readings';
 
-  let baseUrl = localStorage.getItem('smart_pocket_api_url') || appCfg.SUPABASE_URL || appCfg.API_BASE_URL || 'http://localhost:5000';
-  let supabaseAnonKey = localStorage.getItem('smart_pocket_supabase_key') || appCfg.SUPABASE_ANON_KEY || '';
-  let supabaseTable = localStorage.getItem('smart_pocket_supabase_table') || appCfg.SUPABASE_TABLE || 'readings';
+  function normalizeBaseUrl(url) {
+    return (url || '').trim().replace(/\/+$/, '').replace(/\/rest\/v1$/i, '');
+  }
+
+  const storedUrl = localStorage.getItem('smart_pocket_api_url');
+  let baseUrl = normalizeBaseUrl(
+    (storedUrl && !storedUrl.includes('localhost:5000') ? storedUrl : '') ||
+    appCfg.SUPABASE_URL ||
+    DEFAULT_SUPABASE_URL ||
+    appCfg.API_BASE_URL ||
+    'http://localhost:5000'
+  );
+  let supabaseAnonKey = (localStorage.getItem('smart_pocket_supabase_key') || appCfg.SUPABASE_ANON_KEY || DEFAULT_SUPABASE_KEY || '').trim();
+  let supabaseTable = (localStorage.getItem('smart_pocket_supabase_table') || appCfg.SUPABASE_TABLE || DEFAULT_SUPABASE_TABLE).trim();
 
   let isFetching = false;
   const TIMEOUT_MS = 5000;
 
   function setBaseUrl(url) {
     if (!url) return;
-    baseUrl = url.trim().replace(/\/+$/, '');
+    baseUrl = normalizeBaseUrl(url);
     localStorage.setItem('smart_pocket_api_url', baseUrl);
     console.log('[ApiService] Base URL set to:', baseUrl);
   }
@@ -54,7 +69,10 @@ const ApiService = (function () {
 
     if (isSupabase() && supabaseAnonKey) {
       headers['apikey'] = supabaseAnonKey;
-      headers['Authorization'] = `Bearer ${supabaseAnonKey}`;
+      // Legacy JWT anon keys (eyJ...) require Bearer auth; new sb_publishable_ keys only use the apikey header
+      if (supabaseAnonKey.startsWith('eyJ')) {
+        headers['Authorization'] = `Bearer ${supabaseAnonKey}`;
+      }
     }
 
     try {
