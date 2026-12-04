@@ -55,11 +55,18 @@
     humValue: document.getElementById('val-humidity'),
     humPill: document.getElementById('pill-humidity'),
     airValue: document.getElementById('val-air-quality'),
+    airRawValue: document.getElementById('val-air-raw'),
+    airBar: document.getElementById('bar-air-quality'),
     airPill: document.getElementById('pill-air-quality'),
 
-    // Motion Card
+    // Motion & Tilt Cards
     motionValue: document.getElementById('val-motion'),
-    motionPill: document.getElementById('pill-motion')
+    motionPill: document.getElementById('pill-motion'),
+    tiltPill: document.getElementById('pill-tilt'),
+    tiltHorizon: document.getElementById('tilt-horizon'),
+    tiltRoll: document.getElementById('val-tilt-roll'),
+    tiltPitch: document.getElementById('val-tilt-pitch'),
+    tiltMag: document.getElementById('val-accel-mag')
   };
 
   /**
@@ -334,10 +341,17 @@
       dom.humPill.className = `status-pill ${data.humidity.status}`;
     }
 
-    // Environmental: Air Quality (Raw MQ-135)
+    // Environmental: Air Quality (% + Raw ADC)
     if (dom.airValue) {
       dom.airValue.textContent = data.airQuality.display;
       dom.airValue.className = data.airQuality.isAvailable ? 'card-value' : 'card-value unavailable';
+    }
+    if (dom.airRawValue) {
+      dom.airRawValue.textContent = data.airQuality.rawDisplay || '--';
+    }
+    if (dom.airBar) {
+      dom.airBar.style.width = data.airQuality.isAvailable ? `${data.airQuality.value}%` : '0%';
+      dom.airBar.style.backgroundColor = data.airQuality.status === 'alert' ? 'var(--color-crimson)' : 'var(--color-yellow)';
     }
     if (dom.airPill) {
       dom.airPill.textContent = data.airQuality.label;
@@ -351,6 +365,25 @@
     if (dom.motionPill) {
       dom.motionPill.textContent = data.activity.status === 'normal' ? 'Active' : 'Stationary';
       dom.motionPill.className = `status-pill ${data.activity.status}`;
+    }
+
+    // Estimated Tilt (Horizon Gauge + Roll, Pitch, |a|)
+    if (data.tilt) {
+      if (dom.tiltPill) {
+        dom.tiltPill.textContent = data.tilt.label;
+        dom.tiltPill.className = `status-pill ${data.tilt.status}`;
+      }
+      if (dom.tiltRoll) dom.tiltRoll.textContent = data.tilt.rollDisplay;
+      if (dom.tiltPitch) dom.tiltPitch.textContent = data.tilt.pitchDisplay;
+      if (dom.tiltMag) dom.tiltMag.textContent = data.tilt.magDisplay;
+      if (dom.tiltHorizon) {
+        const clampedPitch = Math.max(-45, Math.min(45, data.tilt.pitchDeg));
+        const pitchOffset = Number((clampedPitch * 0.65).toFixed(1));
+        dom.tiltHorizon.setAttribute(
+          'transform',
+          `translate(50, 50) rotate(${data.tilt.rollDeg}) translate(0, ${pitchOffset})`
+        );
+      }
     }
   }
 

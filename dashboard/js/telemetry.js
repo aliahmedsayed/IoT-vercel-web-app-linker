@@ -116,16 +116,24 @@ const TelemetryValidator = (function () {
   }
 
   /**
-   * Evaluates environmental: MQ-135 Air Quality (Raw trend index)
+   * Evaluates environmental: MQ-135 Air Quality (Percentage + Raw ADC)
    */
-  function processAirQuality(rawVal) {
-    if (rawVal === null || rawVal === undefined) {
-      return { value: null, isAvailable: false, display: '--', status: 'dim', label: 'Unavailable' };
+  function processAirQuality(rawVal, rawPercent) {
+    const hasRaw = isNumeric(rawVal) && rawVal >= BOUNDS.air_quality_raw.min && rawVal <= BOUNDS.air_quality_raw.max;
+    const hasPct = isNumeric(rawPercent) && rawPercent >= 0 && rawPercent <= 100;
+
+    if ((rawVal === null || rawVal === undefined) && !hasPct) {
+      return { value: null, raw: null, isAvailable: false, display: '--', rawDisplay: '--', status: 'dim', label: 'Unavailable' };
     }
-    if (!isNumeric(rawVal) || rawVal < BOUNDS.air_quality_raw.min || rawVal > BOUNDS.air_quality_raw.max) {
-      return { value: null, isAvailable: false, display: 'ERR', status: 'alert', label: 'Out of bounds' };
+    if (!hasRaw && !hasPct) {
+      return { value: null, raw: null, isAvailable: false, display: 'ERR', rawDisplay: 'ERR', status: 'alert', label: 'Out of bounds' };
     }
-    const raw = Math.round(rawVal);
+
+    const raw = hasRaw ? Math.round(rawVal) : Math.round((100 - rawPercent) * 4095 / 100);
+    const computedPct = hasPct
+      ? Math.round(rawPercent)
+      : Math.round(Math.min(100, Math.max(0, 100 - (raw / 4095) * 100)));
+
     let status = 'normal';
     let label = 'Clean';
     if (raw > BOUNDS.air_quality_raw.moderateMax) {
@@ -135,7 +143,61 @@ const TelemetryValidator = (function () {
       status = 'warning';
       label = 'Moderate';
     }
-    return { value: raw, isAvailable: true, display: raw.toString(), status, label, unit: 'raw' };
+    return {
+      value: computedPct,
+      raw: raw,
+      isAvailable: true,
+      display: computedPct.toString(),
+      rawDisplay: raw.toString(),
+      status,
+      label,
+      unit: '%'
+    };
+  }
+
+  /**
+   * Evaluates motion / orientation: Roll, Pitch, and Acceleration Magnitude from accel X/Y/Z
+   */
+  function processTilt(ax, ay, az) {
+    if (!isNumeric(ax) || !isNumeric(ay) || !isNumeric(az)) {
+      return {
+        isAvailable: false,
+        rollDeg: 0,
+        pitchDeg: 0,
+        mag: null,
+        rollDisplay: '--°',
+        pitchDisplay: '--°',
+        magDisplay: '-- m/s²',
+        status: 'dim',
+        label: 'No IMU'
+      };
+    }
+
+    const mag = Math.sqrt(ax * ax + ay * ay + az * az);
+    const rollDeg = Math.round(Math.atan2(ay, az) * (180 / Math.PI));
+    const pitchDeg = Math.round(Math.atan2(-ax, Math.sqrt(ay * ay + az * az)) * (180 / Math.PI));
+
+    let status = 'blue';
+    let label = 'Level';
+    if (Math.abs(mag - 9.81) > 3.5) {
+      status = 'warning';
+      label = 'Moving';
+    } else if (Math.abs(rollDeg) > 45 || Math.abs(pitchDeg) > 45) {
+      status = 'warning';
+      label = 'Tilted';
+    }
+
+    return {
+      isAvailable: true,
+      rollDeg,
+      pitchDeg,
+      mag: Number(mag.toFixed(2)),
+      rollDisplay: `${rollDeg}°`,
+      pitchDisplay: `${pitchDeg}°`,
+      magDisplay: `${mag.toFixed(2)} m/s²`,
+      status,
+      label
+    };
   }
 
   /**
@@ -174,6 +236,10 @@ const TelemetryValidator = (function () {
     const rawTemp = payload.temperature_c !== undefined ? payload.temperature_c : (payload.temperature !== undefined ? payload.temperature : payload.temp);
     const rawHum = payload.humidity_percent !== undefined ? payload.humidity_percent : (payload.humidity !== undefined ? payload.humidity : payload.hum);
     const rawAir = payload.air_quality_raw !== undefined ? payload.air_quality_raw : (payload.air_quality !== undefined ? payload.air_quality : payload.air);
+    const rawAirPct = payload.air_quality_percent !== undefined ? payload.air_quality_percent : payload.airQualityPercent;
+    const rawAx = payload.accel_x !== undefined ? payload.accel_x : payload.accelX;
+    const rawAy = payload.accel_y !== undefined ? payload.accel_y : payload.accelY;
+    const rawAz = payload.accel_z !== undefined ? payload.accel_z : payload.accelZ;
     const rawActivity = payload.activity_level || payload.activity || payload.motion || payload.status || 'Resting';
     const rawTime = payload.timestamp || payload.created_at || payload.time;
     const rawDevice = payload.device_id || payload.device || 'smart-pocket-01';
@@ -194,8 +260,9 @@ const TelemetryValidator = (function () {
       spo2: processSpO2(rawSpO2),
       temperature: processTemperature(rawTemp),
       humidity: processHumidity(rawHum),
-      airQuality: processAirQuality(rawAir),
-      activity: processActivity(rawActivity)
+      airQuality: processAirQuality(rawAir, rawAirPct),
+      activity: processActivity(rawActivity),
+      tilt: processTilt(rawAx, rawAy, rawAz)
     };
   }
 

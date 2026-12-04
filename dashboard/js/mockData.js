@@ -12,6 +12,8 @@ const MockDataEngine = (function () {
   let currentTemp = 24.5;
   let currentHumidity = 48;
   let currentAirQuality = 1120;
+  let currentRollDeg = 8;
+  let currentPitchDeg = -14;
   let isFingerPresent = true;
   let cycleCount = 0;
 
@@ -23,6 +25,9 @@ const MockDataEngine = (function () {
     temperature_c: 24.8,
     humidity_percent: 49,
     air_quality_raw: 1180,
+    accel_x: 2.37,
+    accel_y: 1.32,
+    accel_z: 9.43,
     activity_level: "Resting",
     timestamp: new Date().toISOString()
   });
@@ -63,6 +68,15 @@ const MockDataEngine = (function () {
     const activities = ['Resting', 'Resting', 'Resting', 'Walking', 'Resting'];
     const currentActivity = activities[Math.floor(Math.random() * activities.length)];
 
+    currentRollDeg = randomWalk(currentRollDeg, -28, 28, 6);
+    currentPitchDeg = randomWalk(currentPitchDeg, -35, 25, 6);
+    const rollRad = (currentRollDeg * Math.PI) / 180;
+    const pitchRad = (currentPitchDeg * Math.PI) / 180;
+    const gMag = currentActivity === 'Walking' ? 10.15 : 9.81;
+    const accelX = Number((-gMag * Math.sin(pitchRad)).toFixed(2));
+    const accelY = Number((gMag * Math.cos(pitchRad) * Math.sin(rollRad)).toFixed(2));
+    const accelZ = Number((gMag * Math.cos(pitchRad) * Math.cos(rollRad)).toFixed(2));
+
     return {
       device_id: "smart-pocket-01",
       heart_rate_bpm: isFingerPresent ? currentHeartRate : null,
@@ -70,6 +84,9 @@ const MockDataEngine = (function () {
       temperature_c: currentTemp,
       humidity_percent: currentHumidity,
       air_quality_raw: currentAirQuality,
+      accel_x: accelX,
+      accel_y: accelY,
+      accel_z: accelZ,
       activity_level: currentActivity,
       timestamp: new Date().toISOString(),
       _mock: true // Flag clearly labeling simulated data

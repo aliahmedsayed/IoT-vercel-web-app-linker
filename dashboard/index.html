@@ -160,7 +160,7 @@
       </div>
     </div>
 
-    <!-- 5. Environmental & Motion Section -->
+    <!-- 5. Ambient & Air Sensing Section -->
     <h2 class="section-title">
       <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
         <circle cx="12" cy="12" r="4"></circle>
@@ -173,7 +173,7 @@
         <path d="m6.34 17.66-1.41 1.41"></path>
         <path d="m19.07 4.93-1.41 1.41"></path>
       </svg>
-      Ambient & Motion Sensing
+      Ambient & Air Sensing
     </h2>
 
     <div class="telemetry-grid">
@@ -219,29 +219,47 @@
         </div>
       </div>
 
-      <!-- Air Quality Card -->
+      <!-- Air Quality Card (Percentage + Raw ADC) -->
       <div class="card card-yellow">
         <div class="card-top">
           <span class="card-label">
             <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
               <path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"></path>
             </svg>
-            Air Quality Index
+            Air Quality
           </span>
           <span id="pill-air-quality" class="status-pill normal">Clean</span>
         </div>
         <div class="card-main">
           <span id="val-air-quality" class="card-value">--</span>
-          <span class="card-unit">raw</span>
+          <span class="card-unit">%</span>
+        </div>
+        <div class="progress-track">
+          <div id="bar-air-quality" class="progress-fill" style="width: 0%;"></div>
         </div>
         <div class="card-footer">
-          <span>Air Quality Trend</span>
-          <span>Relative Scale</span>
+          <span>Raw: <span id="val-air-raw">--</span> ADC</span>
+          <span>Relative Cleanliness</span>
         </div>
       </div>
+    </div>
 
+    <!-- 6. Motion & Orientation Sensing Section -->
+    <h2 class="section-title">
+      <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+        <polyline points="5 9 2 12 5 15"></polyline>
+        <polyline points="9 5 12 2 15 5"></polyline>
+        <polyline points="15 19 12 22 9 19"></polyline>
+        <polyline points="19 9 22 12 19 15"></polyline>
+        <line x1="2" y1="12" x2="22" y2="12"></line>
+        <line x1="12" y1="2" x2="12" y2="22"></line>
+      </svg>
+      Motion & Orientation Sensing
+    </h2>
+
+    <div class="telemetry-grid motion-grid">
       <!-- Motion & Activity Card -->
-      <div class="card card-crimson">
+      <div class="card card-crimson card-motion">
         <div class="card-top">
           <span class="card-label">
             <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
@@ -257,6 +275,66 @@
         <div class="card-footer">
           <span>Activity Tracking</span>
           <span>Motion Status</span>
+        </div>
+      </div>
+
+      <!-- Estimated Tilt Card -->
+      <div class="card card-blue card-tilt">
+        <div class="card-top">
+          <span class="card-label">
+            <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <circle cx="12" cy="12" r="9"></circle>
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <circle cx="12" cy="12" r="2"></circle>
+            </svg>
+            Estimated Tilt
+          </span>
+          <span id="pill-tilt" class="status-pill blue">Level</span>
+        </div>
+
+        <div class="tilt-layout">
+          <div class="tilt-gauge" aria-label="Estimated tilt horizon indicator">
+            <svg viewBox="0 0 100 100" class="tilt-svg">
+              <defs>
+                <clipPath id="tilt-circle-clip">
+                  <circle cx="50" cy="50" r="46"></circle>
+                </clipPath>
+              </defs>
+              <circle cx="50" cy="50" r="46" class="tilt-bg"></circle>
+              <g clip-path="url(#tilt-circle-clip)">
+                <g id="tilt-horizon" class="tilt-horizon" transform="translate(50, 50) rotate(0) translate(0, 0)">
+                  <rect x="-90" y="-120" width="180" height="120" class="tilt-sky"></rect>
+                  <rect x="-90" y="0" width="180" height="120" class="tilt-ground"></rect>
+                  <line x1="-90" y1="0" x2="90" y2="0" class="tilt-horizon-line"></line>
+                </g>
+              </g>
+              <!-- Fixed Center Reticle -->
+              <line x1="22" y1="50" x2="40" y2="50" class="tilt-reticle"></line>
+              <line x1="60" y1="50" x2="78" y2="50" class="tilt-reticle"></line>
+              <circle cx="50" cy="50" r="4.5" class="tilt-reticle-dot"></circle>
+              <circle cx="50" cy="50" r="46" class="tilt-rim"></circle>
+            </svg>
+          </div>
+
+          <div class="tilt-metrics">
+            <div class="tilt-row">
+              <span class="tilt-key">Roll</span>
+              <span id="val-tilt-roll" class="tilt-val">--°</span>
+            </div>
+            <div class="tilt-row">
+              <span class="tilt-key">Pitch</span>
+              <span id="val-tilt-pitch" class="tilt-val">--°</span>
+            </div>
+            <div class="tilt-row">
+              <span class="tilt-key">|a|</span>
+              <span id="val-accel-mag" class="tilt-val">-- m/s²</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-footer">
+          <span>From accel X/Y/Z; assumes still</span>
+          <span>Orientation</span>
         </div>
       </div>
     </div>

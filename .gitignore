@@ -4,6 +4,8 @@
 
 # Local Configuration & Credentials
 dashboard/js/config.js
+Firmware/smart_pocket/Secrets.h
+Firmware/*.zip
 .env
 *.env
 *.env.local

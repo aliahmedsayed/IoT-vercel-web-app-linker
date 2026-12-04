@@ -72,21 +72,24 @@ body {
 .safety-banner {
   background-color: var(--color-yellow);
   color: var(--color-black);
-  border: 2px solid var(--color-black);
+  border: 1.5px solid var(--color-black);
   border-radius: var(--radius-sm);
-  padding: 0.85rem 1.15rem;
-  margin-bottom: 1.25rem;
+  padding: 0.45rem 0.85rem;
+  margin-bottom: 0.85rem;
   display: flex;
   align-items: center;
-  gap: 0.85rem;
-  font-size: 0.88rem;
+  gap: 0.55rem;
+  font-size: 0.76rem;
+  line-height: 1.3;
   font-weight: 600;
-  box-shadow: var(--shadow-crisp);
+  box-shadow: 2px 2px 0px #000000;
   box-sizing: border-box;
   width: 100%;
 }
 
 .safety-banner svg {
+  width: 15px;
+  height: 15px;
   flex-shrink: 0;
   stroke: var(--color-black);
 }
@@ -187,7 +190,7 @@ body {
 .badge-live .badge-dot { background-color: var(--color-black); }
 
 .badge-online {
-  background-color: var(--color-yellow);
+  background-color: #00FF00;
   color: var(--color-black);
 }
 .badge-online .badge-dot { background-color: var(--color-black); }
@@ -362,6 +365,40 @@ body {
   margin-bottom: 1.75rem;
   width: 100%;
   box-sizing: border-box;
+}
+
+@media (min-width: 820px) {
+  .telemetry-grid.motion-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start;
+  }
+
+  .card-motion {
+    grid-column: span 1;
+  }
+
+  .card-tilt {
+    grid-column: span 2;
+    min-height: 230px;
+  }
+
+  .card-tilt .tilt-layout {
+    gap: 2rem;
+    margin: 0.45rem 0 0.85rem 0;
+  }
+
+  .card-tilt .tilt-gauge {
+    width: 128px;
+    height: 128px;
+  }
+
+  .card-tilt .tilt-key {
+    font-size: 0.92rem;
+  }
+
+  .card-tilt .tilt-val {
+    font-size: 1.3rem;
+  }
 }
 
 .card {
@@ -539,6 +576,100 @@ body {
   background-color: var(--color-blue);
   border-radius: 9999px;
   transition: width 0.35s ease;
+}
+
+/* Estimated Tilt Horizon Gauge (Theme-Matched) */
+.tilt-layout {
+  display: flex;
+  align-items: center;
+  gap: 1.15rem;
+  margin: 0.25rem 0 0.75rem 0;
+}
+
+.tilt-gauge {
+  width: 96px;
+  height: 96px;
+  flex-shrink: 0;
+}
+
+.tilt-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.tilt-bg {
+  fill: var(--color-blue-tint);
+}
+
+.tilt-horizon {
+  transition: transform 0.35s ease-out;
+}
+
+.tilt-sky {
+  fill: var(--color-blue);
+}
+
+.tilt-ground {
+  fill: var(--color-dark-gray);
+}
+
+.tilt-horizon-line {
+  stroke: var(--color-black);
+  stroke-width: 2.5;
+}
+
+.tilt-reticle {
+  stroke: var(--color-yellow);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.tilt-reticle-dot {
+  fill: var(--color-yellow);
+  stroke: var(--color-black);
+  stroke-width: 2;
+}
+
+.tilt-rim {
+  fill: none;
+  stroke: var(--color-black);
+  stroke-width: 3;
+}
+
+.tilt-metrics {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  flex: 1;
+  min-width: 0;
+}
+
+.tilt-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding-bottom: 0.2rem;
+  border-bottom: 1.5px solid var(--color-light-gray);
+}
+
+.tilt-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.tilt-key {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.tilt-val {
+  font-size: 1.08rem;
+  font-weight: 900;
+  color: var(--color-black);
+  font-variant-numeric: tabular-nums;
 }
 
 /* Pulse animation for heart status icon */
@@ -839,5 +970,18 @@ body {
 
   .chart-wrapper {
     height: 200px;
+  }
+
+  .tilt-layout {
+    gap: 0.85rem;
+  }
+
+  .tilt-gauge {
+    width: 82px;
+    height: 82px;
+  }
+
+  .tilt-val {
+    font-size: 0.98rem;
   }
 }
