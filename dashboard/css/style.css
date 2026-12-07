@@ -122,17 +122,9 @@ body {
 .brand-icon {
   width: 48px;
   height: 48px;
-  background-color: var(--color-blue);
-  color: var(--color-black);
-  border: 2px solid var(--color-black);
-  border-radius: var(--radius-sm);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 900;
-  font-size: 1.25rem;
-  box-shadow: 1.5px 1.5px 0px #000000;
+  display: block;
   flex-shrink: 0;
+  filter: drop-shadow(1.5px 1.5px 0px #000000);
 }
 
 .brand-title {
