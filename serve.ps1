@@ -40,6 +40,8 @@ try {
             $mime = if ($mimeTypes.ContainsKey($ext)) { $mimeTypes[$ext] } else { "application/octet-stream" }
             $bytes = [System.IO.File]::ReadAllBytes($filePath)
             $response.ContentType = $mime
+            $response.Headers["Cache-Control"] = "no-store, no-cache, must-revalidate"
+            $response.Headers["Pragma"] = "no-cache"
             $response.ContentLength64 = $bytes.Length
             $response.StatusCode = 200
             $response.OutputStream.Write($bytes, 0, $bytes.Length)

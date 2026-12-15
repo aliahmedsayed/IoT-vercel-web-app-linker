@@ -201,18 +201,28 @@ const TelemetryValidator = (function () {
   }
 
   /**
-   * Evaluates motion / activity state
+   * Evaluates fall detection / motion state
    */
-  function processActivity(rawVal) {
-    if (typeof rawVal !== 'string' || !rawVal.trim()) {
-      return { value: 'Unknown', display: 'Unknown', status: 'dim' };
+  function processActivity(rawVal, rawFallBool) {
+    const isFallFlag = rawFallBool === true || rawFallBool === 1;
+    const str = typeof rawVal === 'string' ? rawVal.trim().toLowerCase() : '';
+    const isFallText = str === 'fall detected' || str === 'fall' || str === 'true' || str === '1';
+
+    if (isFallFlag || isFallText) {
+      return {
+        value: 'Fall Detected',
+        display: 'Fall Detected',
+        status: 'alert',
+        pillLabel: 'Alert'
+      };
     }
-    const clean = rawVal.trim();
-    let status = 'normal';
-    if (clean.toLowerCase() === 'resting') status = 'dim';
-    else if (clean.toLowerCase() === 'walking') status = 'normal';
-    else if (clean.toLowerCase() === 'active') status = 'warning';
-    return { value: clean, display: clean, status };
+
+    return {
+      value: 'No Fall Detected',
+      display: 'No Fall Detected',
+      status: 'normal',
+      pillLabel: 'Safe'
+    };
   }
 
   /**
@@ -240,7 +250,8 @@ const TelemetryValidator = (function () {
     const rawAx = payload.accel_x !== undefined ? payload.accel_x : payload.accelX;
     const rawAy = payload.accel_y !== undefined ? payload.accel_y : payload.accelY;
     const rawAz = payload.accel_z !== undefined ? payload.accel_z : payload.accelZ;
-    const rawActivity = payload.activity_level || payload.activity || payload.motion || payload.status || 'Resting';
+    const rawActivity = payload.activity_level || payload.activity || payload.motion || payload.status || 'No Fall Detected';
+    const rawFallBool = payload.fall_detected !== undefined ? payload.fall_detected : payload.fallDetected;
     const rawTime = payload.timestamp || payload.created_at || payload.time;
     const rawDevice = payload.device_id || payload.device || 'smart-pocket-01';
 
@@ -261,7 +272,7 @@ const TelemetryValidator = (function () {
       temperature: processTemperature(rawTemp),
       humidity: processHumidity(rawHum),
       airQuality: processAirQuality(rawAir, rawAirPct),
-      activity: processActivity(rawActivity),
+      activity: processActivity(rawActivity, rawFallBool),
       tilt: processTilt(rawAx, rawAy, rawAz)
     };
   }

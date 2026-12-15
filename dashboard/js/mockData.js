@@ -28,7 +28,7 @@ const MockDataEngine = (function () {
     accel_x: 2.37,
     accel_y: 1.32,
     accel_z: 9.43,
-    activity_level: "Resting",
+    activity_level: "No Fall Detected",
     timestamp: new Date().toISOString()
   });
 
@@ -49,12 +49,8 @@ const MockDataEngine = (function () {
   function generateReading(options = {}) {
     cycleCount++;
 
-    // Every 12 cycles (~36s), simulate user lifting their finger for 2 cycles
-    if (options.forceFingerOff || (cycleCount % 12 === 0 || cycleCount % 12 === 1)) {
-      isFingerPresent = false;
-    } else {
-      isFingerPresent = true;
-    }
+    // Continuously read all vitals and sensors (unless forceFingerOff is explicitly passed)
+    isFingerPresent = !options.forceFingerOff;
 
     if (isFingerPresent) {
       currentHeartRate = Math.round(randomWalk(currentHeartRate, 62, 92, 2.5));
@@ -65,14 +61,14 @@ const MockDataEngine = (function () {
     currentHumidity = Math.round(randomWalk(currentHumidity, 40, 65, 0.8));
     currentAirQuality = Math.round(randomWalk(currentAirQuality, 850, 1600, 35));
 
-    const activities = ['Resting', 'Resting', 'Resting', 'Walking', 'Resting'];
-    const currentActivity = activities[Math.floor(Math.random() * activities.length)];
+    const isFallSimulated = (cycleCount % 16 === 0);
+    const currentActivity = isFallSimulated ? 'Fall Detected' : 'No Fall Detected';
 
     currentRollDeg = randomWalk(currentRollDeg, -28, 28, 6);
     currentPitchDeg = randomWalk(currentPitchDeg, -35, 25, 6);
     const rollRad = (currentRollDeg * Math.PI) / 180;
     const pitchRad = (currentPitchDeg * Math.PI) / 180;
-    const gMag = currentActivity === 'Walking' ? 10.15 : 9.81;
+    const gMag = isFallSimulated ? 14.2 : 9.81;
     const accelX = Number((-gMag * Math.sin(pitchRad)).toFixed(2));
     const accelY = Number((gMag * Math.cos(pitchRad) * Math.sin(rollRad)).toFixed(2));
     const accelZ = Number((gMag * Math.cos(pitchRad) * Math.cos(rollRad)).toFixed(2));
@@ -108,7 +104,6 @@ const MockDataEngine = (function () {
 
     for (let i = count - 1; i >= 0; i--) {
       const timestamp = new Date(now - i * intervalSeconds * 1000).toISOString();
-      const fingerOn = (i % 8 !== 0); // Occasional null reading
 
       hr = Math.round(randomWalk(hr, 64, 88, 2));
       spo2 = Math.round(randomWalk(spo2, 95, 99, 0.5));
@@ -118,12 +113,12 @@ const MockDataEngine = (function () {
 
       history.push({
         device_id: "smart-pocket-01",
-        heart_rate_bpm: fingerOn ? hr : null,
-        spo2_percent: fingerOn ? spo2 : null,
+        heart_rate_bpm: hr,
+        spo2_percent: spo2,
         temperature_c: temp,
         humidity_percent: hum,
         air_quality_raw: air,
-        activity_level: "Resting",
+        activity_level: "No Fall Detected",
         timestamp: timestamp,
         _mock: true
       });
@@ -139,37 +134,10 @@ const MockDataEngine = (function () {
     return { ...BASELINE_PAYLOAD, timestamp: new Date().toISOString() };
   }
 
-  /**
-   * Triggers a simulated 20-second spot-check measurement
-   */
-  function simulateSpotCheck(onUpdate, onComplete) {
-    let secondsLeft = 15;
-    isFingerPresent = true;
-    currentHeartRate = 72;
-    currentSpO2 = 98;
-
-    const timer = setInterval(() => {
-      secondsLeft--;
-      const reading = generateReading();
-      if (typeof onUpdate === 'function') {
-        onUpdate(reading, secondsLeft);
-      }
-      if (secondsLeft <= 0) {
-        clearInterval(timer);
-        if (typeof onComplete === 'function') {
-          onComplete(reading);
-        }
-      }
-    }, 1000);
-
-    return timer;
-  }
-
   return {
     generateReading,
     generateHistory,
-    getBaselinePayload,
-    simulateSpotCheck
+    getBaselinePayload
   };
 })();
 

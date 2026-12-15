@@ -37,8 +37,6 @@
     btnPause: document.getElementById('btn-pause'),
     btnPauseText: document.getElementById('btn-pause-text'),
     btnPauseIcon: document.getElementById('btn-pause-icon'),
-    btnSpotCheck: document.getElementById('btn-spot-check'),
-    btnSpotCheckText: document.getElementById('btn-spot-check-text'),
     apiUrlInput: document.getElementById('api-url-input'),
 
     // Vitals Cards
@@ -97,16 +95,57 @@
   /**
    * Event Listeners Registration
    */
+  const statusButton = document.getElementById('btn-send-status');
+  const statusResult = document.getElementById('send-status-result');
+  let sendingStatus = false;
+
+  function updateStatusButton() {
+    const project = window.APP_CONFIG?.SUPABASE_URL;
+    statusButton.disabled = sendingStatus || state.mode !== 'LIVE' ||
+      !project || ApiService.getBaseUrl().replace(/\/$/, '') !== project.replace(/\/$/, '');
+  }
+
+  async function sendStatus() {
+    if (statusButton.disabled) return;
+    let hook = localStorage.getItem('smart_pocket_shared_status_hook');
+    if (!hook) {
+      hook = window.prompt('Paste the webhook URL from Smart Pocket - Dashboard Send Status in Make (the same webhook used by ThingSpeak).')?.trim();
+      if (!hook) return;
+      if (!/^https:\/\/hook\.eu1\.make\.com\/[a-zA-Z0-9]+$/.test(hook)) {
+        statusResult.textContent = 'Enter the EU1 Make webhook URL.';
+        return;
+      }
+      localStorage.setItem('smart_pocket_shared_status_hook', hook);
+    }
+    sendingStatus = true;
+    updateStatusButton();
+    statusResult.textContent = 'Requesting status…';
+    try {
+      const response = await fetch(hook, {method: 'POST', body: new URLSearchParams({source: 'supabase'}), signal: AbortSignal.timeout(45000)});
+      if (response.status === 404 || response.status === 410) {
+        localStorage.removeItem('smart_pocket_shared_status_hook');
+      }
+      statusResult.textContent = response.ok && (await response.text()).trim() === 'status-submitted'
+        ? 'Status submitted to WhatsApp.'
+        : 'Submission unconfirmed. Check the Make scenario history.';
+    } catch {
+      statusResult.textContent = 'Submission unconfirmed. Check Make before retrying.';
+    } finally {
+      sendingStatus = false;
+      updateStatusButton();
+    }
+  }
+
   function setupEvents() {
+    statusButton.addEventListener('click', sendStatus);
     dom.btnModeMock?.addEventListener('click', () => setMode('MOCK'));
     dom.btnModeLive?.addEventListener('click', () => setMode('LIVE'));
 
     dom.btnPause?.addEventListener('click', togglePause);
 
-    dom.btnSpotCheck?.addEventListener('click', triggerSpotCheck);
-
     dom.apiUrlInput?.addEventListener('change', (e) => {
       ApiService.setBaseUrl(e.target.value);
+      updateStatusButton();
       if (state.mode === 'LIVE') {
         tick();
       }
@@ -157,6 +196,7 @@
    */
   function setMode(newMode) {
     state.mode = newMode;
+    updateStatusButton();
     console.log(`[App] Switched to mode: ${newMode}`);
 
     if (newMode === 'MOCK') {
@@ -358,12 +398,12 @@
       dom.airPill.className = `status-pill ${data.airQuality.status}`;
     }
 
-    // Motion & Activity
+    // Fall Detection Status
     if (dom.motionValue) {
       dom.motionValue.textContent = data.activity.display;
     }
     if (dom.motionPill) {
-      dom.motionPill.textContent = data.activity.status === 'normal' ? 'Active' : 'Stationary';
+      dom.motionPill.textContent = data.activity.pillLabel || 'Safe';
       dom.motionPill.className = `status-pill ${data.activity.status}`;
     }
 
@@ -399,36 +439,6 @@
       dom.backendStatusBadge.textContent = 'API DISCONNECTED';
       dom.backendStatusBadge.className = 'badge badge-offline';
     }
-  }
-
-  /**
-   * Triggers a Simulated 15-second Spot-Check
-   */
-  function triggerSpotCheck() {
-    if (dom.btnSpotCheck) {
-      dom.btnSpotCheck.disabled = true;
-      dom.btnSpotCheck.classList.add('btn-pulse');
-    }
-
-    MockDataEngine.simulateSpotCheck(
-      (reading, secondsLeft) => {
-        if (dom.btnSpotCheckText) {
-          dom.btnSpotCheckText.textContent = `Testing (${secondsLeft}s)...`;
-        }
-        const normalized = TelemetryValidator.normalize(reading);
-        updateUI(normalized, true);
-        DashboardCharts.addDataPoint(normalized);
-      },
-      (finalReading) => {
-        if (dom.btnSpotCheck) {
-          dom.btnSpotCheck.disabled = false;
-          dom.btnSpotCheck.classList.remove('btn-pulse');
-        }
-        if (dom.btnSpotCheckText) {
-          dom.btnSpotCheckText.textContent = 'Spot-Check';
-        }
-      }
-    );
   }
 
   function showAlert(message) {

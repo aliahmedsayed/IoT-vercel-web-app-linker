@@ -10,7 +10,7 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect x='3' y='3' width='58' height='58' rx='14' fill='%23ADD0FF' stroke='%23000000' stroke-width='4.5'/><path d='M9 33 L21 33 L27 16 L37 48 L43 33 L55 33' fill='none' stroke='%23a60321' stroke-width='5.5' stroke-linecap='round' stroke-linejoin='round'/><circle cx='48' cy='16' r='5' fill='%23e3f08e' stroke='%23000000' stroke-width='2.5'/></svg>">
   
   <!-- Modern Font & Stylesheet -->
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=5">
   
   <!-- Chart.js CDN -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -76,6 +76,8 @@
           <button id="btn-mode-live" class="btn-toggle" type="button">Live API</button>
         </div>
 
+        <button id="btn-send-status" class="btn-action" type="button" disabled>Send WhatsApp status</button>
+        <span id="send-status-result" role="status"></span>
         <button id="btn-pause" class="btn-action btn-pause" type="button" title="Pause or resume telemetry stream">
           <span id="btn-pause-icon" class="btn-icon">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
@@ -84,17 +86,6 @@
             </svg>
           </span>
           <span id="btn-pause-text">Pause</span>
-        </button>
-
-        <button id="btn-spot-check" class="btn-action btn-spotcheck" type="button" title="Simulates a 15-second spot check measurement">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="10"></circle>
-            <line x1="22" y1="12" x2="18" y2="12"></line>
-            <line x1="6" y1="12" x2="2" y2="12"></line>
-            <line x1="12" y1="6" x2="12" y2="2"></line>
-            <line x1="12" y1="22" x2="12" y2="18"></line>
-          </svg>
-          <span id="btn-spot-check-text">Spot-Check</span>
         </button>
       </div>
     </section>
@@ -258,23 +249,23 @@
     </h2>
 
     <div class="telemetry-grid motion-grid">
-      <!-- Motion & Activity Card -->
+      <!-- Fall Detection Card -->
       <div class="card card-crimson card-motion">
         <div class="card-top">
           <span class="card-label">
             <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
               <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
             </svg>
-            Motion State
+            Fall Detection
           </span>
-          <span id="pill-motion" class="status-pill dim">Stationary</span>
+          <span id="pill-motion" class="status-pill normal">Safe</span>
         </div>
         <div class="card-main">
-          <span id="val-motion" class="card-value" style="font-size: 1.85rem;">Resting</span>
+          <span id="val-motion" class="card-value" style="font-size: 1.5rem;">No Fall Detected</span>
         </div>
         <div class="card-footer">
-          <span>Activity Tracking</span>
-          <span>Motion Status</span>
+          <span>Impact & Motion Monitor</span>
+          <span>Safety Status</span>
         </div>
       </div>
 
@@ -381,14 +372,14 @@
   </div>
 
   <!-- Local Configuration (Ignored by Git) -->
-  <script src="js/config.js"></script>
+  <script src="js/config.js?v=5"></script>
 
   <!-- Application Logic Modules in Dependency Order -->
-  <script src="js/telemetry.js"></script>
-  <script src="js/mockData.js"></script>
-  <script src="js/charts.js"></script>
-  <script src="js/apiService.js"></script>
-  <script src="js/app.js"></script>
+  <script src="js/telemetry.js?v=5"></script>
+  <script src="js/mockData.js?v=5"></script>
+  <script src="js/charts.js?v=5"></script>
+  <script src="js/apiService.js?v=5"></script>
+  <script src="js/app.js?v=5"></script>
 
 </body>
 </html>
